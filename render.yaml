@@ -1,0 +1,13 @@
+﻿services:
+  - type: web
+    name: viewx
+    runtime: docker
+    env: docker
+    plan: starter # Adjust to 'free' or 'pro' based on your needs
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: PYTHONUNBUFFERED
+        value: 1
+    # Note: Playwright requires significant RAM.
+    # Ensure you are on at least a 'Starter' plan if 'Free' crashes.
