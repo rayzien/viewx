@@ -1,6 +1,6 @@
 [package]
 name = "viewx-awake"
-version = "3.0.0"
+version = "3.0.1"
 description = "Keep-Alive Watchdog for ViewX by rayzien (https://github.com/rayzien)"
 license = "MIT"
 

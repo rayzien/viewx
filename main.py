@@ -73,7 +73,7 @@ def load_persisted_state():
                 saved["current_video_muted"] = saved.get("current_video_muted", False)
                 saved["awake_peers"] = saved.get("awake_peers", [])
                 saved["self_url"] = saved.get("self_url", None)
-                log.info("💾 State persistence file successfully recovered and mounted.")
+                log.info("State persistence file successfully recovered and mounted.")
                 return saved
         except Exception as e:
             log.error(f"Failed to read persistence file: {e}. Building clean default database state.")
@@ -137,7 +137,7 @@ def preload_metadata_worker(url, state):
         state["current_video_views"] = views
         state["current_video_channel"] = channel
         save_persisted_state(state)
-        log.info(f"📊 Live Telemetry Preloaded: Title='{title}' | Views={views} | Channel='{channel}'")
+        log.info(f"Live Telemetry Preloaded: Title='{title}' | Views={views} | Channel='{channel}'")
 
 # Preload target URL on startup
 if BOT_STATE.get("target_url"):
@@ -184,7 +184,7 @@ def start_bot_worker(state):
                     loop.run_until_complete(asyncio.wait_for(engine.run_view_cycle(target_url), timeout=max_execution_limit))
                     save_persisted_state(state) # Save progress after successful stream cycles
                 except asyncio.TimeoutError:
-                    log.critical("⚠️ [WATCHDOG] Execution pipeline hung up! Automated context cancellation executed.")
+                    log.critical("[WATCHDOG] Execution pipeline hung up! Automated context cancellation executed.")
                     state["errors"] += 1
                     state["watchdog_trips"] += 1
                     state["current_action"] = "Watchdog flushed frozen pipeline..."
@@ -209,7 +209,7 @@ def start_watchdog(state):
             now = time.time()
             # If engine telemetry stops reporting activity updates, flag status onto UI metrics interface
             if (now - state["last_active_timestamp"]) > (state["watch_time"] + 50):
-                log.warning("⚠️ [WATCHDOG] Telemetry drop detected. Syncing pipeline variables for automated recycling...")
+                log.warning("[WATCHDOG] Telemetry drop detected. Syncing pipeline variables for automated recycling...")
                 state["current_action"] = "Recycling internal execution engine..."
                 state["last_active_timestamp"] = time.time()
 
@@ -262,7 +262,7 @@ def merge_peers_in_state(peer_list, state):
         if not exists:
             full_url = url if url.startswith("http") else "https://" + url
             peers.append(full_url)
-            log.info(f"🌐 [AWAKE] Gossip Discovered peer node: {full_url}")
+            log.info(f"[AWAKE] Gossip Discovered peer node: {full_url}")
             changed = True
             
     if changed:
@@ -293,7 +293,7 @@ def bootstrap_awake_peers(state):
                                 continue
                                 
                             peers.append(url)
-                            log.info(f"🌐 [AWAKE] Bootstrapped peer from config: {url}")
+                            log.info(f"[AWAKE] Bootstrapped peer from config: {url}")
         except Exception as e:
             log.warning(f"Could not parse awake targets: {e}")
             
@@ -312,7 +312,7 @@ def awake_ping_loop(state):
     
     # Wait for Flask to boot completely
     time.sleep(10)
-    log.info("🌐 Core Awake Sync Engine Initialized")
+    log.info("Core Awake Sync Engine Initialized")
     
     while True:
         try:
@@ -458,7 +458,7 @@ def update_config():
 
     parsed_queue = [url.strip() for url in raw_urls.replace(',', '\n').split('\n') if url.strip()]
 
-    log.info(f"📥 Form Received raw_urls: '{raw_urls}' | Parsed items count: {len(parsed_queue)}")
+    log.info(f"Form Received raw_urls: '{raw_urls}' | Parsed items count: {len(parsed_queue)}")
 
     if parsed_queue:
         from info import info_engine
@@ -528,9 +528,9 @@ def update_config():
         threading.Thread(target=preload_metadata_worker, args=(parsed_queue[0], BOT_STATE), daemon=True).start()
         
         save_persisted_state(BOT_STATE)
-        log.info(f"🔄 SYSTEM ACTUATED: Loop status set to '{BOT_STATE['status']}'. Processing begins now.")
+        log.info(f"SYSTEM ACTUATED: Loop status set to '{BOT_STATE['status']}'. Processing begins now.")
     else:
-        log.warning("⚠️ Form update submitted but no valid target video URLs could be extracted.")
+        log.warning("Form update submitted but no valid target video URLs could be extracted.")
 
     return redirect(url_for('index'))
 

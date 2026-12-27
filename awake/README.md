@@ -1,20 +1,20 @@
-# ◈ ViewX Awake — Keep-Alive Heartbeat Engine
+# ViewX Awake - Keep-Alive Heartbeat Engine
 
-> **ViewX Awake** · Ultra-Low-Latency Multi-Target Heartbeat Engine  
-> Wasmer-Native · Zero-Dependency · P2P Mesh Synchronisation · Configurable Pulse Emitter  
-> Built and maintained by **[rayzien](https://github.com/rayzien)**
+> ViewX Awake - Ultra-Low-Latency Multi-Target Heartbeat Engine
+> Wasmer-Native | Zero-Dependency | P2P Mesh Synchronisation | Configurable Pulse Emitter
+> Built and maintained by [rayzien](https://github.com/rayzien)
 
 ---
 
-## ◎ Overview
+## Overview
 
 **ViewX Awake** is the standalone watchdog and keep-alive engine bundled with ViewX. Built entirely on Python's standard library with no third-party dependencies, it runs natively on **Wasmer**, Render, or any WSGI runner.
 
-Its mission is to keep registered nodes, mirrors, and ViewX `/hook` telemetry endpoints awake — avoiding idle sleep timeouts on cloud platforms — through a configurable pulse cycle and **P2P Gossip Mesh Networking**.
+Its mission is to keep registered nodes, mirrors, and ViewX `/hook` telemetry endpoints awake - avoiding idle sleep timeouts on cloud platforms - through a configurable pulse cycle and **P2P Gossip Mesh Networking**.
 
 ---
 
-## ◉ Key Features
+## Key Features
 
 | Feature | Description |
 | :--- | :--- |
@@ -29,13 +29,13 @@ Its mission is to keep registered nodes, mirrors, and ViewX `/hook` telemetry en
 
 ---
 
-## ◈ API Specification
+## API Specification
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
 | `/` | `GET` | Main real-time dashboard UI |
 | `/api/status` | `GET` | Returns full global watchdog state as JSON |
-| `/api/cron-pulse` | `GET` | Internal cron heartbeat — streams keepalive spaces then returns `{"status":"ok"}` |
+| `/api/cron-pulse` | `GET` | Internal cron heartbeat - streams keepalive spaces then returns `{"status":"ok"}` |
 | `/hook`, `/api/hook`, `/hook.html` | `GET` | Inbound pulse receiver; returns peer list for gossip mesh |
 | `/api/add` | `POST` | Register a target URL with optional label |
 | `/api/remove` | `POST` | Remove a target by URL |
@@ -45,7 +45,7 @@ Its mission is to keep registered nodes, mirrors, and ViewX `/hook` telemetry en
 
 ---
 
-## ◎ Environment Variables
+## Environment Variables
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
@@ -57,7 +57,7 @@ Its mission is to keep registered nodes, mirrors, and ViewX `/hook` telemetry en
 
 ---
 
-## ◫ Local Development
+## Local Development
 
 ```bash
 python awake/main.py
@@ -67,5 +67,5 @@ python awake/main.py
 
 ## Credits & License
 
-Built by **[rayzien](https://github.com/rayzien)** — [https://github.com/rayzien/viewx](https://github.com/rayzien/viewx).  
+Built by **[rayzien](https://github.com/rayzien)** - [https://github.com/rayzien/viewx](https://github.com/rayzien/viewx).  
 Licensed under the **MIT License** (see root [LICENSE](../LICENSE)).

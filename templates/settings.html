@@ -1006,7 +1006,7 @@
 
     <!-- NOTIFICATION TOAST SYSTEM -->
     <div id="notif-toast">
-        <button class="notif-close" onclick="closeToast()">✕</button>
+        <button class="notif-close" onclick="closeToast()">X</button>
         <div class="notif-title" id="nt-title">ViewX Panel</div>
         <div class="notif-body" id="nt-body">System initialized.</div>
     </div>
@@ -1056,7 +1056,7 @@
                             <input type="number" id="max_loops" name="max_loops" value="{{ state.max_loops_requested }}" min="1" required style="flex-grow: 1;">
                             <label for="infinite_loops" style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 6px; cursor: pointer; transition: all 0.3s; white-space: nowrap;">
                                 <input type="checkbox" id="infinite_loops" name="infinite_loops" {% if state.infinite_loops %}checked{% endif %} onchange="toggleLoopsInput()" style="width: 16px; height: 16px; accent-color: var(--c1); cursor: pointer; margin-right: 4px;">
-                                ♾️ Infinite
+                                Infinite
                             </label>
                         </div>
                     </div>
@@ -1148,14 +1148,14 @@
                     <div class="form-group">
                         <label for="region_route">Geographic Location Route (Mock Proxy Location):</label>
                         <select id="region_route" name="region_route" style="outline: none; cursor: pointer;">
-                            <option value="AUTO" {% if state.region_route == "AUTO" or not state.region_route %}selected{% endif %}>🌎 Automatic (Random Rotate Mode)</option>
-                            <option value="US-NY" {% if state.region_route == "US-NY" %}selected{% endif %}>🇺🇸 United States (New York, NY)</option>
-                            <option value="DE-HE" {% if state.region_route == "DE-HE" %}selected{% endif %}>🇩🇪 Germany (Frankfurt)</option>
-                            <option value="GB-ENG" {% if state.region_route == "GB-ENG" %}selected{% endif %}>🇬🇧 United Kingdom (London)</option>
-                            <option value="SG-CENT" {% if state.region_route == "SG-CENT" %}selected{% endif %}>🇸🇬 Singapore</option>
-                            <option value="IN-MH" {% if state.region_route == "IN-MH" %}selected{% endif %}>🇮🇳 India (Mumbai)</option>
-                            <option value="JP-13" {% if state.region_route == "JP-13" %}selected{% endif %}>🇯🇵 Japan (Tokyo)</option>
-                            <option value="CA-ON" {% if state.region_route == "CA-ON" %}selected{% endif %}>🇨🇦 Canada (Toronto)</option>
+                            <option value="AUTO" {% if state.region_route == "AUTO" or not state.region_route %}selected{% endif %}>Automatic (Random Rotate Mode)</option>
+                            <option value="US-NY" {% if state.region_route == "US-NY" %}selected{% endif %}>United States (New York, NY)</option>
+                            <option value="DE-HE" {% if state.region_route == "DE-HE" %}selected{% endif %}>Germany (Frankfurt)</option>
+                            <option value="GB-ENG" {% if state.region_route == "GB-ENG" %}selected{% endif %}>United Kingdom (London)</option>
+                            <option value="SG-CENT" {% if state.region_route == "SG-CENT" %}selected{% endif %}>Singapore</option>
+                            <option value="IN-MH" {% if state.region_route == "IN-MH" %}selected{% endif %}>India (Mumbai)</option>
+                            <option value="JP-13" {% if state.region_route == "JP-13" %}selected{% endif %}>Japan (Tokyo)</option>
+                            <option value="CA-ON" {% if state.region_route == "CA-ON" %}selected{% endif %}>Canada (Toronto)</option>
                         </select>
                     </div>
                     <div class="form-group">

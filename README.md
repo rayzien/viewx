@@ -1,100 +1,97 @@
-<div align="center">
+# ViewX
 
-# ViewX — Headless Stream Engine & Control Panel
+Headless stream engine and web control panel built with Flask and Playwright, bundled with the ViewX Awake keep-alive heartbeat service.
 
-[![Developed By](https://img.shields.io/badge/Developer-rayzien-0affe4?style=for-the-badge&logo=github)](https://github.com/rayzien)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00ff66?style=for-the-badge)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+Built and maintained by [rayzien](https://github.com/rayzien) at [https://github.com/rayzien/viewx](https://github.com/rayzien/viewx).
 
-A modern, high-performance web dashboard and headless Playwright automation engine designed to simulate and verify YouTube video playback. Features real-time telemetry, bandwidth optimization ("Data Diet"), multi-tier fallback player navigation, and active watchdog protection.
+## Overview
 
-</div>
-
----
+ViewX provides a browser-based dashboard to configure, monitor, and verify headless or headed Playwright media playback sessions in real time, along with an optional multi-peer heartbeat service (`awake/`) for keeping deployed instances responsive.
 
 ## Features
 
-- **Multi-Tier Navigation Fallbacks**: Traverses Embed Player -> Mobile Watch -> Desktop Watch for maximum reliability.
-- **Dynamic Telemetry & Monitoring**: Dashboard tracks view statistics, active playback duration, audio state, and error codes in real-time.
-- **Bandwidth Optimization**: Built-in "Data Diet" mode blocks ads, tracking analytics, and heavy image/font resources to minimize CPU, RAM, and bandwidth consumption.
-- **Watchdog Pipeline Recovery**: Auto-recovering watchdog thread safely handles frozen or hung browser contexts.
-- **Cross-Platform Compatibility**: Configured for Windows, Linux, Docker, Render, and Replit deployments.
+- **Web Control Panel**: Flask dashboard with Dashboard (`/`), Analytics (`/analytics`), and Settings (`/settings`) views plus live telemetry polling (`/api/stats`).
+- **Multi-Candidate Playback Flow**: Resolves video IDs across standard watch, mobile watch, short, and embed URLs, with optional search-and-find navigation.
+- **Data Diet Resource Filtering**: Aborts selected ad, tracking, image, and font requests to reduce bandwidth and memory usage, tracking estimated megabytes saved.
+- **Watchdog & Cooldown Controls**: Tracks heartbeat timestamps in `main.py`, cancels stalled runs on timeout, and supports configurable cooldown delays and region profiles.
+- **State Persistence**: Stores runtime metrics and settings in `bot_state.json` (overrideable via `VIEWX_STATE_FILE`).
+- **Awake Heartbeat Mesh**: Exposes `/hook` and `/hook.html` endpoints with CORS headers and gossip peer synchronization alongside the standalone WSGI server in [awake/README.md](awake/README.md).
 
----
+## Project Structure
 
-## Installation & Local Setup
+- `main.py` - Flask control panel, state persistence, background loop worker, watchdog, and Awake gossip sync.
+- `view.py` - Playwright `ViewEngine`, URL ID extraction, resource filtering, playback controls, and telemetry capture.
+- `info.py` - Geographic region profiles and cooldown timer engine.
+- `logger.py` - Console stream wrapper and ANSI log formatter.
+- `templates/` - Dashboard (`index.html`), Analytics (`analytics.html`), and Settings (`settings.html`) templates.
+- `awake/` - Standalone zero-dependency WSGI keep-alive service (`awake/main.py`, `awake/templates/index.html`, `awake/wasmer.toml`).
+- `tests/test_viewx.py` - Unit and integration tests for routes, templates, JS syntax, and Awake endpoints.
 
-1. **Clone the repository**:
+## Local Setup
+
+1. Clone the repository:
    ```bash
    git clone https://github.com/rayzien/viewx.git
    cd viewx
    ```
 
-2. **Create a virtual environment & install Python dependencies** (Python 3.10+):
-   ```bash
+2. Create a virtual environment and install dependencies (Python 3.10+):
+   ```powershell
    python -m venv .venv
-   # Windows PowerShell:
-   .\.venv\Scripts\Activate.ps1
-   # Linux/macOS:
-   # source .venv/bin/activate
-
-   pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m playwright install chromium
    ```
-
-3. **Install Playwright browser binaries**:
+   On Linux or macOS:
    ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
    python -m playwright install chromium
    ```
 
-4. **Run the Flask application**:
+3. Start the Flask control panel:
    ```bash
    python main.py
    ```
-   Open your browser and navigate to `http://127.0.0.1:8080` to access the Control Panel.
+   Open `http://127.0.0.1:8080/` in your browser.
 
----
+## Environment Variables
 
-## Deployment Guides
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `8080` | HTTP server port for Flask |
+| `VIEWX_STATE_FILE` | `bot_state.json` | Path to the persisted JSON state file |
+| `SELF_URL` | `None` | Explicit external URL advertised in Awake gossip headers |
+| `RENDER_EXTERNAL_URL` | `None` | External URL auto-read when running on Render |
 
-### Deploying to Render
+## Endpoints
 
-1. **Create a Web Service** on Render (or use `render.yaml`).
-2. **Build Command**:
-   ```bash
-   chmod +x build.sh && ./build.sh
-   ```
-3. **Start Command**:
-   ```bash
-   python main.py
-   ```
-4. **Environment Variables**:
-   - `PORT`: `8080` (Render sets this automatically, and Flask binds to it).
-   - `SELF_URL`: (Optional) Explicit external URL of this service.
-   - `RENDER_EXTERNAL_URL`: Auto-detected on Render containers.
+| Route | Method | Purpose |
+| :--- | :--- | :--- |
+| `/` | `GET` | Main control panel dashboard |
+| `/analytics` | `GET` | Telemetry history and summary metrics |
+| `/settings` | `GET` | Engine and browser configuration form |
+| `/update` | `POST` | Applies configuration form changes |
+| `/api/stats` | `GET` | Returns live `BOT_STATE` JSON payload |
+| `/api/toggle` | `POST` | Toggles engine loop state (`Running Loops` / `Idle / Waiting`) |
+| `/api/toggle_headless` | `POST` | Toggles headless browser mode |
+| `/hook`, `/hook.html` | `GET`, `POST`, `OPTIONS` | Awake peer discovery and pulse endpoint |
 
-### Awake Keep-Alive Heartbeat Mesh
+## Deployment
 
-ViewX includes a built-in Keep-Alive Gossip Sync Engine that integrates with the standalone **ViewX Awake** engine in `/awake`:
+- **Docker**: Build and run using `Dockerfile` (based on `mcr.microsoft.com/playwright/python:v1.42.0-jammy`, exposing port `8080`).
+- **Render**: Use `render.yaml` with `build.sh` as the build script and `python main.py` as the start command.
+- **Replit**: Configured via `replit.nix`.
+- **Awake Standalone**: See [awake/README.md](awake/README.md) for standalone WSGI and Wasmer configuration.
 
-- **Endpoints Exposed**: `/hook` and `/hook.html` (`GET`, `POST`, and `OPTIONS` with CORS headers).
-- **Bidirectional Gossip Protocol**: Captures peer URLs via `X-Awake-URL` and `X-Peers` headers, updates active nodes, and shares known peers.
-- **Mutual Sync Thread**: `awake_ping_loop` periodically pings registered nodes every 30 seconds when peers are configured.
+## Testing
 
-### Deploying to Replit
+Run the test suite with `pytest` (ensure no runtime `bot_state.json` exists in the repo root if running cleanliness guards):
 
-Use the included `replit.nix` configuration, install requirements, run `python -m playwright install chromium` if needed, and launch `python main.py`.
-
----
-
-## Credits
-
-Built and maintained by **[rayzien](https://github.com/rayzien)**.
-
-- GitHub: [https://github.com/rayzien](https://github.com/rayzien)
-- Repository: [https://github.com/rayzien/viewx](https://github.com/rayzien/viewx)
-
----
+```bash
+pytest -v
+```
 
 ## License
 
-Licensed under the [MIT License](LICENSE) — © 2026 [rayzien](https://github.com/rayzien).
+Licensed under the [MIT License](LICENSE) - Copyright 2026 [rayzien](https://github.com/rayzien).
